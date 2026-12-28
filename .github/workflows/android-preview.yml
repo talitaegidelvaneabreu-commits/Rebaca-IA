@@ -1,0 +1,29 @@
+name: Rebeca Android - APK de teste
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'Rebeca-Villa-Europa.html'
+      - '.github/workflows/android-preview.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build APK
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+            sdkmanager "platforms;android-35"
+          fi
+          bash android/build-apk.sh
+      - name: Publicar instalador de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="rebeca-android-preview-${GITHUB_SHA:0:8}"
+          gh release create "$tag" dist/Rebeca-2027-preview.apk --target "$GITHUB_SHA" --prerelease --title "Rebeca Android 2027 - teste" --notes "Instalador de teste. Calendário 2027 previsto conforme alternância. OpenAI e nova voz ainda não integrados. Não validado em aparelho físico. Assinatura de teste única por build; para versões futuras, usar assinatura de produção."
