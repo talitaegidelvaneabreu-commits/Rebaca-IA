@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
     });
     web.setWebChromeClient(new WebChromeClient(){
       @Override public void onPermissionRequest(PermissionRequest request){
-        runOnUiThread(()->{
+        runOnUiThread(new Runnable(){ @Override public void run(){
           if(!isAppOrigin(request.getOrigin())){request.deny();return;}
           boolean audio=false;
           for(String resource:request.getResources())if(PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource))audio=true;
@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
             if(pending!=null)pending.deny();
             pending=request;requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},10);
           }
-        });
+        }});
       }
       @Override public void onPermissionRequestCanceled(PermissionRequest r){if(pending==r)pending=null;}
     });
